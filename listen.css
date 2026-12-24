@@ -1,0 +1,44 @@
+.listen{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:42px;height:42px;background:#eee8ff;color:#6732db;border-radius:50%;padding:0;vertical-align:middle;touch-action:manipulation}
+.listen[aria-pressed=true]{background:#6732db;color:white;box-shadow:0 0 0 4px #8154ed29}
+.listen[aria-pressed=true] svg{fill:currentColor}
+.listen:active{transform:scale(.94)}
+@media(hover:hover){.listen[aria-pressed=false]:hover{background:#ded0ff}}
+.speedBar,.speeds,.quizListen,.editListen,.readingListen,.sheetAudio{display:flex;align-items:center;gap:9px}
+.speedBar{justify-content:space-between;margin:12px 0 4px;color:#50466d;font-size:15px;letter-spacing:-.2px}
+.study>.speedBar,dialog>.speedBar{position:sticky;top:0;background:var(--bg);padding-block:8px;z-index:2}
+dialog>.speedBar{background:white}
+.speeds{border:1px solid #e4def5;background:#eee9fc;padding:3px;border-radius:14px;gap:2px}
+.speeds button{border-radius:11px;font-size:14px;min-width:52px;height:35px;color:#695888;padding:0 7px}
+.speeds button[aria-pressed=true]{background:#6c36eb;color:white;box-shadow:0 2px 3px #592bba36}
+.wlist{margin-top:0}.wlist .between{gap:6px}
+.wlist .between>button:first-child{padding-right:5px}
+.wlist .between>.ic{min-width:38px}
+.study .listenCard{padding:18px;margin:18px 0 23px}
+.listenCard .cardface{min-height:144px;padding:8px 0;gap:10px}
+.quizListen{justify-content:center;gap:14px;margin-top:12px}
+.quizListen .speedBar{margin:0}
+.quizListen .listen{width:46px;height:46px}
+.editListen{margin-top:7px}
+.editListen input{flex:1;width:0;min-width:0}
+.readingListen{margin:16px 0 6px}
+.readingListen #phonetic{flex:1;line-height:1.35}
+select.speedSelect{font-size:16px;background-color:#efeafe;color:#5931b3;border-color:transparent;font-weight:700;padding:0 23px 0 8px;background-position:right 3px center;background-size:18px;height:40px;width:87px;flex-shrink:0}
+.pageVoice:empty,.paired .pageVoice{display:none}
+.sheetAudio{background:#fff;justify-content:center;gap:12px;padding:3px 12px 7px;color:#584d77;font-size:15px;border-top:1px solid var(--line)}
+.sheetAudio strong{max-width:50%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:18px}
+.sheetAudio .listen,.sheetAudio select{height:38px}
+.sheetAudio .listen{width:38px}
+.sheetSpeakers{position:absolute;inset:0;pointer-events:none;container-type:inline-size}
+.sheetSpeakers>div{position:absolute;left:3.8%;transform:translate(-50%,-50%);pointer-events:auto;line-height:1}
+.sheetSpeakers .listen{width:clamp(25px,7.5cqw,42px);height:clamp(26px,7.5cqw,42px);border-radius:50%;position:relative}
+.sheetSpeakers .listen:after{content:"";position:absolute;inset:-5px -1px}
+.sheetSpeakers svg{width:clamp(15px,4.8cqw,23px)}
+.paired .sheetSpeakers{display:none}
+.paired .tools .linkbtn{margin-left:3px;font-size:14px}
+.paired .tools .listen{width:38px;height:38px}
+.paired .tools{gap:6px}
+.listenNotice{position:fixed;z-index:99;left:50%;transform:translateX(-50%);bottom:calc(94px + var(--safe));width:max-content;max-width:min(94vw,420px);border-radius:16px;background:#282045;color:white;padding:14px 16px;font-size:15px;line-height:1.45;pointer-events:none;box-shadow:0 6px 20px #190c461c}
+dialog>.listenNotice{position:sticky;bottom:0;transform:none;left:0;width:100%}
+@media(max-width:410px){.wlist .between{gap:2px}.wlist .between>.ic{min-width:33px}.paired .tools{gap:3px}.paired .tools .penSize{padding:5px 7px}.paired .tools .linkbtn{margin:0 3px}.paired .tools .ic{min-width:34px;max-width:39px}.paired .tools .speedSelect{width:79px}.speeds button{min-width:48px;padding:0 5px}}
+@media(max-width:350px){.speedBar{font-size:14px;gap:5px}.speeds button{min-width:44px;font-size:13px}.paired .tools .penSize{display:none}.wlist .between>.ic{min-width:32px}.wlist .listen{width:37px;height:37px}}
+@media(max-height:480px) and (orientation:landscape){.editor:not(.paired) .pageVoice:not(:empty){grid-column:1/4;grid-row:2}.editor:not(.paired):has(.pageVoice:not(:empty)){grid-template-rows:auto auto 1fr}.sheetAudio{padding:0}.sheetAudio .listen,.sheetAudio select{height:34px}.paired .tools .penSize{display:none}}
