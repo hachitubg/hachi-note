@@ -61,7 +61,7 @@ function home(){
  ${dailyLink()}<div class="between section"><h2>Sổ tay của mình <span class="count">${data.books.length}</span></h2><div class="row">${ib('filter','search','Tìm sổ và từ vựng')}${btn('new','plus','Tạo sổ')}</div></div><input id="filter" type="search" placeholder="Tìm tên sổ, từ tiếng Hàn, nghĩa hoặc văn bản…" aria-label="Tìm trong sổ" hidden><div class="shelf"></div>`)
  shelf();$('#filter').oninput=e=>{filter=e.target.value.trim().toLowerCase();shelf()}
 }
-function shelf(){$('.shelf').innerHTML=data.books.map((b,i)=>[b.title,...b.words.flatMap(w=>w.slice(0,3)),...b.pages.flatMap(p=>p.items.filter(s=>s.type==='text').map(s=>s.t))].some(t=>t.toLowerCase().includes(filter))?bookCard(b,i):'').join('')||`<p class="empty">${filter?'Không tìm thấy sổ phù hợp.':'Tạo cuốn sổ đầu tiên của bạn nhé!'}</p>`}
+function shelf(){$('.shelf').innerHTML=data.books.map((b,i)=>[b.title,...b.words.flatMap(w=>w.slice(0,3)),...b.pages.flatMap(p=>p.items.filter(s=>s.type==='text'||s.type==='note').map(s=>s.t))].some(t=>t.toLowerCase().includes(filter))?bookCard(b,i):'').join('')||`<p class="empty">${filter?'Không tìm thấy sổ phù hợp.':'Tạo cuốn sổ đầu tiên của bạn nhé!'}</p>`}
 let picked={}
 function editBook(i){
  let b=data.books[i];picked={color:b?.color??data.books.length%palette.length,art:b?.art??data.books.length%artNames.length,pattern:b?.pattern??(b?.art??data.books.length)%4}
@@ -95,7 +95,7 @@ function settings(){
  if(typeof b.title!=='string'||!Number.isInteger(b.art)||b.art<0||b.art>=artNames.length||(b.pattern!==undefined&&(!Number.isInteger(b.pattern)||b.pattern<0||b.pattern>5))||!Number.isInteger(b.color)||!palette[b.color]||!Number.isInteger(b.last)||!Array.isArray(b.pages)||!b.pages[b.last]||!Array.isArray(b.words)||!b.words.every(w=>validCard(w,v)))throw Error()
  for(let p of b.pages){
  if(!Number.isInteger(p.paper)||!styles[p.paper]||typeof p.guide!=='string'||!Array.isArray(p.items))throw Error()
- for(let s of p.items){if(!/^#[a-f0-9]{6}$/i.test(s.c)||!(s.type==='text'?typeof s.t==='string'&&[s.size,s.x,s.y].every(Number.isFinite):['pen','mark'].includes(s.type)&&Number.isFinite(s.size)&&Array.isArray(s.pts)&&s.pts.length>=2&&s.pts.length%2===0&&s.pts.every(Number.isFinite)))throw Error()}
+ for(let s of p.items){if(isAttachment(s)){if(!validAttachment(s))throw Error();continue}if(!/^#[a-f0-9]{6}$/i.test(s.c)||!(s.type==='text'?typeof s.t==='string'&&[s.size,s.x,s.y].every(Number.isFinite):['pen','mark','pencil','fountain'].includes(s.type)&&Number.isFinite(s.size)&&Array.isArray(s.pts)&&s.pts.length>=2&&s.pts.length%2===0&&s.pts.every(Number.isFinite)))throw Error()}
  }}
  confirmDo('Phục hồi sổ?',`Bản sao có ${v.books.length} sổ và sẽ thay thế dữ liệu hiện tại trên thiết bị này.`,'Phục hồi',()=>{data=upgrade(v);initSchool();save();home()})
  }catch{$('#err').textContent='Tệp không đúng định dạng Hachi Note.'}

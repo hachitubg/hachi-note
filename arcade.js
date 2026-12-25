@@ -30,7 +30,7 @@ function candidates(type){
  const raw=packWords(gameSource)
  if(type==='reply'){
  const chapters=gameSource==='lesson'?[scenes[gameLesson]]:gameSource==='current'?[scenes[nextUp()]]:scenes
- return chapters.flatMap(s=>[1,3,5].map(idx=>({pair:s.lines[idx],prompt:s.lines[idx-1],scene:s})))
+ return chapters.flatMap(s=>s.lines.map((_,i)=>i).filter(i=>i%2).map(idx=>({pair:s.lines[idx],prompt:s.lines[idx-1],scene:s})))
  }
  let items=dedup(raw)
  if(gameSource==='due'&&items.length>0&&items.length<4&&['match','ear'].includes(type)){
@@ -43,7 +43,7 @@ function candidates(type){
 }
 function games(source='all',n=0){
  gameSource=source;gameLesson=+n
- const options=[['current','Bài đang học · '+scenes[nextUp()].title],['all','Tất cả 36 bài'],['saved','Tất cả thẻ cá nhân'],['abc','Bảng chữ cái'],['due','Đến hạn ôn · '+dueCards().length]]
+ const options=[['current','Bài đang học · '+scenes[nextUp()].title],['all','Tất cả '+scenes.length+' bài'],['saved','Tất cả thẻ cá nhân'],['abc','Bảng chữ cái'],['due','Đến hạn ôn · '+dueCards().length]]
  if(source==='list')options.unshift(['list',chosenBook>=0?data.books[chosenBook].title+' · '+groupName(group):groupName(group)])
  if(source==='lesson')options.unshift(['lesson','Bài '+pretty(gameLesson+1)+' · '+scenes[gameLesson].title])
  const dest=source==='lesson'?'lesson:'+gameLesson:source==='list'?'returnList':source==='abc'?'letters':'review'

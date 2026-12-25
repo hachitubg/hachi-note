@@ -46,25 +46,30 @@ function dailyLink(){
  const i=nextUp(),n=dueCards().length
  return `<section class="daily"><button data-do="lesson:${i}">${art(stages[Math.floor(i/6)][2])}<span><small>${completed()===scenes.length?'Học lại':('Bài '+pretty(i+1)+' · Giao tiếp')}</small><b>${scenes[i].title}</b></span></button>${n?btn('games:due','clock','Ôn '+n+' thẻ','soft'):btn('road','road','Học tập','soft')}</section>`
 }
+let courseLevel=0
+actions.level=k=>{courseLevel=+k;chapterList($('#findLesson').value)}
 function road(){
  const count=completed(),id=nextUp(),due=dueCards().length
  shell(3,`<div class="academy"><section class="pathhero"><div><small>TIẾNG HÀN GIAO TIẾP</small><h1>${count===scenes.length?'Cùng luyện lại nhé!':'Học từng cuộc trò chuyện'}</h1>
- <div class="meter"><div style="width:${count/scenes.length*100}%"></div></div><p>${count}/${scenes.length} bài đã luyện · ${progressData.tests.length}/6 thử thách</p>
+ <div class="meter"><div style="width:${count/scenes.length*100}%"></div></div><p>${count}/${scenes.length} bài đã luyện · ${progressData.tests.length}/${stages.length} thử thách</p>
  ${btn('lesson:'+id,'chat',count===scenes.length?'Học lại':count?'Học tiếp bài '+pretty(id+1):'Bắt đầu bài 01')}</div>${art(4)}</section>
  <div class="resources">${btn('letters','book','Hangul','tileLink')+btn('numbers','clock','Số & giờ','tileLink')+btn('grammar','chat','Đặt câu','tileLink')+btn('games:all','game','Trò chơi','tileLink')}</div>
  ${due?btn('games:due','clock','Ôn '+due+' thẻ đến hạn','soft wide'):''}
- <div class="between pathTitle"><h2>6 chặng giao tiếp</h2>${btn('studyGuide',null,'Cách học','linkbtn')}</div>
+ ${btn('dictionary','search','Từ điển Hàn – Việt','dictLink wide')}
+ <div class="between pathTitle"><h2>${stages.length} chặng giao tiếp</h2>${btn('studyGuide',null,'Cách học','linkbtn')}</div>
  <input type="search" id="findLesson" placeholder="Tìm chủ đề, từ hoặc câu…" aria-label="Tìm bài học">
- <div id="chapters"></div></div>`)
+ <div class="splitNav" id="levels"></div><div id="chapters"></div></div>`)
  $('#findLesson').oninput=e=>chapterList(e.target.value);chapterList('')
 }
 function chapterList(search){
  const q=search.trim().toLowerCase()
+ $('#levels').innerHTML=['Tất cả','Sơ cấp','Trung cấp'].map((l,i)=>btn('level:'+i,null,l,i===courseLevel?'on':'')).join('')
  $('#chapters').innerHTML=stages.map(([title,sub,sticker],k)=>{
+ if(courseLevel&&courseLevel!==(k<14?1:2))return ''
  const arr=scenes.slice(k*6,k*6+6),n=arr.filter(s=>progressData.done.includes(s.id)).length
  const results=arr.filter(s=>[title,s.title,s.pattern,...s.words.flat(),...s.lines.flat()].join(' ').toLowerCase().includes(q))
  if(!results.length)return ''
- return `<details class="chapter" ${q||k===Math.floor(nextUp()/6)?'open':''}><summary>${art(sticker)}<span><strong>${k+1}. ${title}</strong><small>${sub}</small></span><b>${n}/6</b>${icon('right',18)}</summary>
+ return `<details class="chapter" ${q||k===(courseLevel===2?Math.max(14,Math.floor(nextUp()/6)):courseLevel===1&&nextUp()>=84?0:Math.floor(nextUp()/6))?'open':''}><summary>${art(sticker)}<span><strong>${k+1}. ${title}</strong><small>${sub}</small></span><b>${n}/6</b>${icon('right',18)}</summary>
  ${results.map(s=>`<div class="lessonEntry"><button data-do="lesson:${s.id}"><span class="unitNumber ${progressData.done.includes(s.id)?'done':''}">${progressData.done.includes(s.id)?icon('tick',18):pretty(s.id+1)}</span><span><strong>${s.title}</strong><small lang="ko">${s.pattern}</small></span></button>${ib('games:lesson:'+s.id,'game','Chơi bài '+(s.id+1))}</div>`).join('')}
  ${btn('test:'+k,progressData.tests.includes(k)?'tick':'mic','Thử thách · '+exams[k][0],'testLink')}</details>`
  }).join('')||'<p class="empty">Chưa tìm thấy bài phù hợp.</p>'
@@ -73,13 +78,13 @@ const backTo=(act,label)=>btn(act,'left',label,'linkbtn')
 function openLesson(n,view=0){
  lessonId=+n;lessonView=+view;const s=scenes[lessonId]
  progressData.current=lessonId;save()
- shell(3,`<div class="academy lesson"><div class="between">${backTo('road','Học tập')}<small>Bài ${pretty(s.id+1)} / 36</small>${ib('games:lesson:'+s.id,'game','Luyện bằng trò chơi')}</div>
+ shell(3,`<div class="academy lesson"><div class="between">${backTo('road','Học tập')}<small>Bài ${pretty(s.id+1)} / ${scenes.length}</small>${ib('games:lesson:'+s.id,'game','Luyện bằng trò chơi')}</div>
  <h1>${s.title}</h1><p class="lead">${s.challenge}</p>
  <div class="splitNav">${['Hội thoại','Từ vựng','Mẫu câu'].map((t,k)=>btn('lesson:'+lessonId+':'+k,'',t,lessonView===k?'on':'')).join('')}</div>
  <div class="readingTools">${btn('hide:vi',null,hiddenVi?'Hiện nghĩa':'Ẩn nghĩa','linkbtn')+btn('hide:ro',null,hiddenRo?'Hiện phiên âm':'Ẩn phiên âm','linkbtn')+speedSelect()}</div>
  <section id="lessonContent" class="${hiddenVi?'noVi':''} ${hiddenRo?'noRo':''}">${lessonBody(s)}</section>
  <div class="lessonActions">${btn('roleChoice','mic','Đóng vai')+btn('games:lesson:'+lessonId,'game','Trò chơi','soft')}</div>
- ${btn('collect','card','Lưu 12 thẻ vào Ôn tập','linkbtn wide')}
+ ${btn('collect','card','Lưu '+(s.words.length+s.lines.length)+' thẻ vào Ôn tập','linkbtn wide')}
  <div class="between">${s.id?backTo('lesson:'+(s.id-1),'Bài trước'):backTo('letters','Hangul')}${s.id%6===5?btn('test:'+Math.floor(s.id/6),null,'Thử thách','soft'):btn('lesson:'+(s.id+1),null,'Bài sau','soft')}</div></div>`)
 }
 function phrase(ko,vi,tools=''){
@@ -87,8 +92,8 @@ function phrase(ko,vi,tools=''){
 }
 function lessonBody(s){
  if(lessonView===1)return s.words.map(([k,v],j)=>phrase(k,v,ib('traceScene:'+j,'pen','Luyện viết '+k))).join('')
- if(lessonView===2)return `<div class="grammar"><h2 lang="ko">${s.pattern}</h2><p>${s.note}</p></div><h3>Thử nói bằng lời của bạn</h3><p class="lead">${s.challenge}</p>${s.lines.map(([k,v])=>phrase(k,v)).join('')}`
- return s.lines.map(([k,v],j)=>`<div class="lineTalk ${j%2?'you':''}"><b>${j%2?'B':'A'}</b>${phrase(k,v)}</div>`).join('')
+ if(lessonView===2)return `<div class="grammar"><h2 lang="ko">${s.pattern}</h2><p>${s.note}</p></div><h3>Thử nói bằng lời của bạn</h3><p class="lead">${s.challenge}</p>${s.lines.map((_,j)=>linkedLine(s,j)).join('')}`
+ return '<p class="lexHint">Chạm vào từ tiếng Hàn để xem nghĩa và cách dùng.</p>'+s.lines.map(([k,v],j)=>`<div class="lineTalk ${j%2?'you':''}"><b>${j%2?'B':'A'}</b>${linkedLine(s,j)}</div>`).join('')
 }
 function collect(){
  const s=scenes[lessonId],id='course'+s.id
@@ -148,26 +153,27 @@ document.addEventListener('click',e=>{
  $('#micPanel audio')?.pause()
 },true)
 function roleChoice(){
- modal('Chọn vai của bạn',`<p>Nghe câu gợi ý rồi nói thành tiếng trước khi mở đáp án. Mỗi vai có ba lượt. Bạn tự đánh giá sau khi đối chiếu.</p>${[0,1].map(j=>btn('role:'+j,'chat','Vai '+(j?'B':'A')+' · '+scenes[lessonId].lines[j][1],'menu')).join('')}`)
+ modal('Chọn vai của bạn',`<p>Nghe câu gợi ý rồi nói thành tiếng trước khi mở đáp án. Mỗi vai có ${scenes[lessonId].lines.length/2} lượt. Bạn tự đánh giá sau khi đối chiếu.</p>${[0,1].map(j=>btn('role:'+j,'chat','Vai '+(j?'B':'A')+' · '+scenes[lessonId].lines[j][1],'menu')).join('')}`)
 }
 function roleTurn(){
  const {side,num,won}=roleState,s=scenes[lessonId],i=side+num*2
- if(num===3){
- const passed=won===3
+ const turns=s.lines.length/2
+ if(num===turns){
+ const passed=won===turns
  if(passed&&!progressData.done.includes(s.id)){progressData.done.push(s.id);save()}
- shell(3,`<div class="academy result panel">${art(passed?17:4)}<h1>${won}/3 lượt tự nói được</h1><p>${passed?'Bạn đã luyện xong bài này. Hãy nói thêm một lần với thông tin thật của bạn.':'Luyện lại đến khi bạn có thể nói đủ ba lượt mà không nhìn đáp án.'}</p><p>${s.challenge}</p>
+ shell(3,`<div class="academy result panel">${art(passed?17:4)}<h1>${won}/${turns} lượt tự nói được</h1><p>${passed?'Bạn đã luyện xong bài này. Hãy nói thêm một lần với thông tin thật của bạn.':'Luyện lại đến khi bạn có thể nói đủ các lượt mà không nhìn đáp án.'}</p><p>${s.challenge}</p>
  ${passed?(s.id%6===5?btn('test:'+Math.floor(s.id/6),'mic','Thử thách cuối chặng'):btn('lesson:'+(s.id+1),'book','Bài tiếp theo')):btn('role:'+side,'redo','Luyện lại vai này')}
  ${btn('role:'+(1-side),'chat','Đổi vai','soft')+btn('lesson:'+s.id,null,'Về bài học','linkbtn')}</div>`);return
  }
- shell(3,`<div class="academy training"><div class="between">${backTo('lesson:'+s.id,'Bài học')}<small>Vai ${side?'B':'A'} · Lượt ${num+1}/3</small></div><h1>${s.title}</h1>
+ shell(3,`<div class="academy training"><div class="between">${backTo('lesson:'+s.id,'Bài học')}<small>Vai ${side?'B':'A'} · Lượt ${num+1}/${turns}</small></div><h1>${s.title}</h1>
  ${speeds()}
- ${i?phrase(...s.lines[i-1]):'<p class="tips">Bạn mở đầu cuộc trò chuyện.</p>'}
+ ${i?linkedLine(s,i-1):'<p class="tips">Bạn mở đầu cuộc trò chuyện.</p>'}
  <div class="panel prompt"><small>ĐẾN LƯỢT BẠN</small><h2>${s.lines[i][1]}</h2>${recorderUi()}</div>
  <section id="roleReveal">${btn('showRole','chat','Xem câu mẫu','prime wide')}</section></div>`)
 }
 function showRole(){
- const r=roleState,p=scenes[lessonId].lines[r.side+r.num*2]
- $('#roleReveal').innerHTML=phrase(...p)+`<p class="lead">Bạn đã nói được ý này trước khi xem mẫu chưa?</p><div class="selfRate">${btn('rateRole:0',null,'Cần luyện','soft')+btn('rateRole:1','tick','Nói được')}</div>`
+ const r=roleState
+ $('#roleReveal').innerHTML=linkedLine(scenes[lessonId],r.side+r.num*2)+`<p class="lead">Bạn đã nói được ý này trước khi xem mẫu chưa?</p><div class="selfRate">${btn('rateRole:0',null,'Cần luyện','soft')+btn('rateRole:1','tick','Nói được')}</div>`
  $('#roleReveal').scrollIntoView({block:'nearest'})
 }
 function exam(k){
@@ -189,7 +195,7 @@ Object.assign(actions,{
  $('#lessonContent').classList.toggle(vi?'noVi':'noRo',hidden)
  $('[data-do="hide:'+k+'"]').textContent=(hidden?'Hiện ':'Ẩn ')+(vi?'nghĩa':'phiên âm')
  },
- studyGuide:()=>modal('Học 20 phút mỗi ngày','<p><b>3 phút</b> ôn thẻ đến hạn. Trả lời sai thì ôn lại trong ngày. Thẻ trả lời đúng sẽ giãn dần theo các mốc 1, 3, 7, 14 và 30 ngày.</p><p><b>5 phút</b> nghe và nhại từng câu. Ẩn nghĩa, sau đó ẩn phiên âm. Dùng nút loa để nghe lại.</p><p><b>7 phút</b> đóng vai, thu âm nếu muốn và tự so với mẫu. Mỗi bài được đánh dấu khi bạn tự nói được 3 lượt của một vai.</p><p><b>5 phút</b> thay thông tin trong mẫu, chơi một ván hoặc nói với một người thật. Cuối mỗi chặng có thử thách không cho sẵn câu tiếng Hàn.</p><p>Phiên âm chỉ gợi ý cách đọc. Kết quả nói do bạn tự đánh giá.</p>')
+ studyGuide:()=>modal('Học 20 phút mỗi ngày','<p><b>3 phút</b> ôn thẻ đến hạn. Trả lời sai thì ôn lại trong ngày. Thẻ trả lời đúng sẽ giãn dần theo các mốc 1, 3, 7, 14 và 30 ngày.</p><p><b>5 phút</b> nghe và nhại từng câu. Ẩn nghĩa, sau đó ẩn phiên âm. Dùng nút loa để nghe lại.</p><p><b>7 phút</b> đóng vai, thu âm nếu muốn và tự so với mẫu. Mỗi bài được đánh dấu khi bạn tự nói được đủ các lượt của một vai.</p><p><b>5 phút</b> thay thông tin trong mẫu, chơi một ván hoặc nói với một người thật. Cuối mỗi chặng có thử thách không cho sẵn câu tiếng Hàn.</p><p>Phiên âm chỉ gợi ý cách đọc. Kết quả nói do bạn tự đánh giá.</p>')
 })
 
 

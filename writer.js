@@ -25,6 +25,8 @@ function paperDraw(ctx,p){
  }
 }
 function drawItem(ctx,s){
+ if(isAttachment(s))return drawAttachment(ctx,s)
+ if(s.type==='fountain'||s.type==='pencil')return drawNib(ctx,s)
  ctx.save();ctx.fillStyle=ctx.strokeStyle=s.c
  if(s.type==='text'){ctx.font='700 '+s.size+'px Nunito,system-ui,sans-serif';ctx.fillText(s.t,s.x,s.y,W-s.x-10)
  // Add a reading under the Korean column of the built-in sample sheets.
@@ -47,14 +49,14 @@ function updateUndo(){$('[data-do=undo]').disabled=!historyPast.length;$('[data-
 function change(items){historyPast.push(pg.items);if(historyPast.length>80)historyPast.shift();future=[];pg.items=items;repaint();save()}
 function jump(n){if(n<0||n>=book.pages.length)return;book.last=n;save();openBook(bi)}
 function releaseSheet(){
- closePad();observer?.disconnect()
+ scanBox=dragObj=null;closePad();observer?.disconnect()
  for(const c of [base,overlay])if(c){c.width=1;c.height=1}
  base=overlay=null
 }
 let showedTip=false
 function openBook(i,large=false){
  stopReading()
- pop.close();releaseSheet();bi=+i;book=data.books[bi];pg=book.pages[book.last];tool='pen';historyPast=[];future=[];live=null;gesture=null;original=null;points.clear()
+ pop.close();releaseSheet();bi=+i;book=data.books[bi];pg=book.pages[book.last];tool=nib;historyPast=[];future=[];live=null;gesture=null;original=null;points.clear()
  document.body.classList.add('editing')
  app.innerHTML=`<div class="editor"><div class="row etop">${ib('home','left','Về tủ sổ')}<div class="docname"><strong>${esc(book.title)}</strong><small id="status">${failed?'Chưa lưu':dirty?'Đang lưu…':'Đã lưu'}</small></div>${ib('undo','undo','Hoàn tác')+ib('redo','redo','Làm lại')+ib('vocab:'+bi,'word','Thẻ từ của sổ')+ib('options','more','Tùy chọn trang')}</div>
  <div class="tools"></div><div class="pageVoice"></div><div class="viewport"><div class="sheet"><canvas width="1600" height="2240"></canvas><canvas width="1600" height="2240"></canvas></div></div>
@@ -63,12 +65,12 @@ function openBook(i,large=false){
  area=$('.viewport');sheet=$('.sheet');[base,overlay]=sheet.children;overlay.getContext('2d').scale(2,2)
  toolbar();fit();repaint();if(!large&&!showedTip&&area.clientWidth<760){showedTip=true;toast('Một ngón để viết · Hai ngón để kéo và thu phóng')}observer=new ResizeObserver(()=>{if(area.isConnected)pad?positionPad():fit()});observer.observe(area)
  area.onpointerdown=down;area.onpointermove=move;area.onpointerup=end;area.onpointercancel=cancel;area.onlostpointercapture=e=>{if(points.has(e.pointerId))cancel(e)}
- area.oncontextmenu=e=>e.preventDefault()
+ area.oncontextmenu=area.ongesturestart=area.ongesturechange=e=>e.preventDefault()
  area.onwheel=e=>{e.preventDefault();if(pad){dy-=e.deltaY;transform();return}const p=position(e);if(e.ctrlKey||e.metaKey)scaleAt(zoom*Math.exp(-e.deltaY*.008),...p);else{dx-=e.deltaX;dy-=e.deltaY;transform()} };if(large)togglePad()
 }
 function toolbar(){
- $('.tools').innerHTML=['pen','mark','erase','text','hand'].map((t,k)=>ib('tool:'+t,t,['Bút mực','Bút nhớ dòng','Tẩy nét','Chèn hoặc sửa chữ','Di chuyển'][k],tool===t?'active':'')).join('')+`<b></b><button class="ic" aria-label="Màu và độ dày" data-do="ink"><i style="--color:${tool==='mark'?high[hi]:inks[ink]}"></i></button>`+btn('pad',null,'Viết lớn','padOpen soft')+'<b></b>'+ib('papers','paper','Đổi kiểu giấy')
- if(pad)$('.tools').innerHTML=ib('ink','pen','Chọn màu và độ dày','active')+'<button class="ic" aria-label="Màu mực" data-do="ink"><i style="--color:'+inks[ink]+'"></i></button>'+btn('ink',null,['Mảnh','Vừa','Đậm'][size],'penSize')+btn('padHelp',null,'Cách viết','linkbtn')+(pg.guide?speaker(pg.guide)+speedSelect():'');area.className='viewport '+(tool==='hand'?'moving':tool==='erase'?'erasing':'')
+ $('.tools').innerHTML=['pen','mark','erase','text','hand'].map((t,k)=>ib(k?'tool:'+t:'pens',k?t:nib,['Chọn loại bút','Bút nhớ dòng','Tẩy nét','Chèn hoặc sửa chữ','Di chuyển'][k],(k?tool===t:tool===nib)?'active':'')).join('')+`<b></b><button class="ic" aria-label="Màu và độ dày" data-do="ink"><i style="--color:${tool==='mark'?high[hi]:inks[ink]}"></i></button>`+btn('pad',null,'Viết lớn','padOpen soft')+'<b></b>'+ib('insert','plus','Chèn và chỉnh sửa',tool==='select'?'active':'')
+ if(pad)$('.tools').innerHTML=ib('pens',nib,'Chọn loại bút','active')+'<button class="ic" aria-label="Màu mực" data-do="ink"><i style="--color:'+inks[ink]+'"></i></button>'+btn('ink',null,['Mảnh','Vừa','Đậm'][size],'penSize')+btn('readInk',null,'Nhận chữ','linkbtn')+(pg.guide?speaker(pg.guide)+speedSelect():'');area.className='viewport '+(tool==='hand'?'moving':tool==='erase'?'erasing':'')
 }
 function fit(){zoom=1;ratio=Math.min((area.clientWidth-16)/W,(area.clientHeight-16)/H);dx=dy=0;transform()}
 function transform(){
@@ -82,8 +84,9 @@ function position(e){const r=area.getBoundingClientRect();return [e.clientX-r.le
 function toPaper([x,y]){return [Math.round((x-dx)/ratio/zoom),Math.round((y-dy)/ratio/zoom)]}
 function pinch(){const [[x,y],[a,b]]=points.values();return [(x+a)/2,(y+b)/2,Math.max(1,Math.hypot(x-a,y-b))]}
 function clearLive(){live=null;overlay.getContext('2d').clearRect(0,0,W,H)}
-function abortStroke(){clearLive();if(original){pg.items=original;original=null;repaint()}origin=null}
+function abortStroke(){scanBox=null;if(dragObj){dragObj=null;repaint()}clearLive();if(original){pg.items=original;original=null;repaint()}origin=null}
 function hit(s,x,y){
+ if(isAttachment(s))return false
  const r=12/(ratio*zoom)+s.size/2
  if(s.type==='text'){const ctx=base.getContext('2d');ctx.font='700 '+s.size+'px Nunito,system-ui,sans-serif';return x>=s.x-8&&x<=s.x+ctx.measureText(s.t).width+8&&y>=s.y-s.size&&y<=s.y+10}
  const a=s.pts
@@ -98,6 +101,8 @@ function down(e){if(pad)return topDown(e);
  const p=position(e);points.set(e.pointerId,p)
  if(points.size>1){abortStroke();gesture=pinch();return}
  const [x,y]=toPaper(p);origin=p
+ if(tool==='scan')return scanDown(x,y)
+ if(tool==='select')return startObject(x,y)
  if(tool==='hand'||x<0||x>W||y<0||y>H)return
  if(tool==='erase'){original=pg.items;erase(x,y);return}
  if(tool==='text')return
@@ -116,6 +121,8 @@ function move(e){if(pad)return topMove(e);
  const p=position(e),old=points.get(e.pointerId);points.set(e.pointerId,p)
  if(gesture){
  if(points.size>=2){const [x,y,d]=pinch();dx+=x-gesture[0];dy+=y-gesture[1];scaleAt(zoom*d/gesture[2],x,y);gesture=[x,y,d]}return}
+ if(scanBox)return scanMove(...toPaper(p))
+ if(dragObj)return moveObject(...toPaper(p))
  if(tool==='hand'){dx+=p[0]-old[0];dy+=p[1]-old[1];transform();return}
  const samples=e.getCoalescedEvents?.();for(const point of samples?.length?samples:[e]){
  const [x,y]=toPaper(position(point))
@@ -129,6 +136,8 @@ function end(e){if(pad)return topUp(e);
  points.delete(e.pointerId)
  if(gesture){if(!points.size)gesture=null;else if(points.size>=2)gesture=pinch();return}
  const [x,y]=toPaper(position(e))
+ if(scanBox)return scanEnd(x,y)
+ if(dragObj)return finishObject()
  if(live){if(Math.hypot(x-live.pts.at(-2),y-live.pts.at(-1))>1)live.pts.push(x,y);drawItem(base.getContext('2d'),live);historyPast.push(pg.items);if(historyPast.length>80)historyPast.shift();pg.items=[...pg.items,live];future=[];clearLive();updateUndo();save()}
  if(original){const after=pg.items;pg.items=original;original=null;if(after!==pg.items)change(after)}
  if(tool==='text'&&origin&&x>=0&&x<W&&y>=0&&y<H)textAt(x,y)
@@ -152,12 +161,12 @@ function pagePicker(){
 Object.assign(actions,{open:openBook,padHelp:()=>modal('Khung viết lớn','<p>Viết một chữ trong khung dưới. Mỗi lần nhấc tay, vạch tím sẽ chạy lại từ đầu. Khi vạch đầy, khung tự chuyển ô.</p><p>Chọn thời gian chờ dài hơn nếu cần viết nhiều nét, hoặc chọn Thủ công. Chạm lên trang để chọn ô bất kỳ, kéo trang để xem các hàng khác.</p><p>Nút tẩy xóa các nét nằm trọn trong ô hiện tại. Dùng Hoàn tác để lấy lại nét vừa xóa.</p>'),fit,jump:n=>jump(+n),prev:()=>jump(book.last-1),next:()=>jump(book.last+1),addpage:()=>{book.pages.push(page(pg.paper));jump(book.pages.length-1)},pages:pagePicker,zin:()=>scaleAt(zoom*1.5),zout:()=>scaleAt(zoom/1.5),
  tool:t=>{if(tool===t&&['mark','pen'].includes(t))return showInk();tool=t;toolbar();if(t==='text')toast('Chạm vào trang để thêm hoặc sửa chữ');if(t==='hand')toast('Kéo để di chuyển trang')},
  undo:()=>{if(historyPast.length){future.push(pg.items);pg.items=historyPast.pop();save();repaint()}},redo:()=>{if(future.length){historyPast.push(pg.items);pg.items=future.pop();save();repaint()}},
- ink:showInk,sizes:showInk,chooseink:k=>{if(tool==='mark')hi=+k;else{ink=+k;if(tool!=='text')tool='pen'}toolbar();pop.close()},size:k=>{size=+k;toolbar();pop.close()},
- options:()=>modal('Tùy chọn trang',btn('papers','paper','Đổi kiểu giấy','menu')+btn('pageexport','save','Tải ảnh trang này','menu')+btn('guide','hand','Cách viết trên điện thoại','menu')+btn('clear','erase','Xóa nội dung trang','menu danger')+btn('delpage','trash','Xóa trang','menu danger')),
- guide:()=>modal('Viết bằng ngón tay','<p class="tips">Dùng một ngón để viết. Chụm hoặc tách hai ngón để thu phóng, kéo bằng hai ngón để di chuyển giấy.</p><p>Chạm vào phần trăm để vừa trang. Chạm lại bút để đổi màu và cỡ nét. Tẩy xóa cả nét.</p><p>Nhấn biểu tượng dấu trang có dấu cộng để tạo thẻ từ cho phần ôn tập.</p>'),
+ ink:showInk,sizes:showInk,chooseink:k=>{if(tool==='mark')hi=+k;else{ink=+k;if(tool!=='text')tool=nib}toolbar();pop.close()},size:k=>{size=+k;toolbar();pop.close()},
+ options:()=>modal('Tùy chọn trang',btn('insert','plus','Chèn và chỉnh sửa','menu')+btn('padHelp','write','Cách dùng khung viết lớn','menu')+btn('papers','paper','Đổi kiểu giấy','menu')+btn('pageexport','save','Tải ảnh trang này','menu')+btn('guide','hand','Cách viết trên điện thoại','menu')+btn('clear','erase','Xóa nội dung trang','menu danger')+btn('delpage','trash','Xóa trang','menu danger')),
+ guide:()=>modal('Viết bằng ngón tay','<p class="tips">Dùng một ngón để viết. Chụm hoặc tách hai ngón để thu phóng, kéo bằng hai ngón để di chuyển giấy.</p><p>Chạm vào phần trăm để vừa trang. Chạm bút để chọn loại, chạm chấm màu để đổi mực và cỡ nét. Dấu cộng mở ảnh, giấy nhớ, sticker và nhận chữ. Tẩy xóa cả nét.</p><p>Nhấn biểu tượng dấu trang có dấu cộng để tạo thẻ từ cho phần ôn tập.</p>'),
  pageexport:()=>{download(base.toDataURL('image/png'),'HachiNote-trang-'+(book.last+1)+'.png');pop.close()},
  papers:()=>modal('Chọn kiểu giấy',styles.map((t,k)=>btn('paper:'+k,pg.paper===k?'tick':'paper',t,'menu')).join('')),
  paper:k=>{closePad();delete pg.cursor;pg.paper=+k;pop.close();repaint();save()},
- clear:()=>confirmDo('Xóa nội dung?','Nét viết và văn bản trên trang này sẽ được xóa. Bạn có thể hoàn tác ngay sau đó.','Xóa nội dung',()=>change([])),
+ clear:()=>confirmDo('Xóa nội dung?','Toàn bộ nội dung trên trang này sẽ được xóa. Bạn có thể hoàn tác ngay sau đó.','Xóa nội dung',()=>change([])),
  delpage:()=>confirmDo('Xóa trang?',`Trang ${book.last+1} sẽ bị xóa vĩnh viễn.`,'Xóa trang',()=>{book.pages.splice(book.last,1);if(!book.pages.length)book.pages.push(page());jump(Math.min(book.last,book.pages.length-1))})
 })

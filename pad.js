@@ -16,7 +16,7 @@ function closePad(){
 function togglePad(){
  if(pad)return closePad()
  if(points.size)return
- tool='pen'
+ tool=nib
  const gap=[50,56,160,80,80][pg.paper]
  const cols=Math.floor(W/gap),rows=Math.floor(H/gap)
  const letters=pg.paper===2?Array.from(pg.guide.replace(/\s/g,'')):[]
@@ -95,7 +95,7 @@ function padDown(e){
  e.preventDefault();cancelAdvance()
  const scale=pad.gap/160
  pad.pointer=e.pointerId;pad.canvas.setPointerCapture(e.pointerId)
- pad.live={type:'pen',size:[2.7,4.8,7.8][size]*scale,c:inks[ink],pts:[]}
+ pad.live={type:nib,size:[2.7,4.8,7.8][size]*scale,c:inks[ink],pts:[]}
  pad.live.pts.push(...padPoint(e));updatePad()
 }
 function padMove(e){
@@ -118,7 +118,7 @@ function padUp(e){
 function wipeCell(){
  if(!pad||pad.live)return
  cancelAdvance();const [x,y,g]=cellBounds()
- const keep=pg.items.filter(s=>s.type==='text'||!s.pts.every((v,k)=>{const lo=k%2?y:x;return v>=lo&&v<=lo+g}))
+ const keep=pg.items.filter(s=>!s.pts||!s.pts.every((v,k)=>{const lo=k%2?y:x;return v>=lo&&v<=lo+g}))
  if(keep.length!==pg.items.length)change(keep)
 }
 function topDown(e){
