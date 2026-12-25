@@ -9,7 +9,7 @@ Sổ tay tiếng Hàn dùng ngón tay hoặc bút cảm ứng. Có khung viết 
 1. Mở đường dẫn trên trong Safari. Chọn Chia sẻ → Thêm vào Màn hình chính. Bật “Mở dưới dạng ứng dụng web” nếu có.
 2. Mở từ biểu tượng Hachi Note trước khi nhập dữ liệu. Để đổi tên hiển thị, chọn hình đại diện.
 3. Nếu chuyển từ bản cũ, trên thiết bị và trình duyệt đã dùng, chọn Cài đặt → Sao lưu sổ và tiến độ học. Trên bản mới, chọn Cài đặt → Phục hồi từ bản sao và chọn tệp JSON. Phục hồi thay thế dữ liệu hiện tại, hãy sao lưu trước khi nhập.
-4. Khi học, chọn Lộ trình → Bài 01 → Đóng vai. Bạn có thể luyện nói mà không bật mic.
+4. Khi học, chọn Học tập → Bài 01 → Đóng vai. Bạn có thể luyện nói mà không bật mic.
 
 ## Dữ liệu cá nhân
 

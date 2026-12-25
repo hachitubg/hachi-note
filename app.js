@@ -45,7 +45,7 @@ function form(title,fields,label,submit){modal(title,`<form>${fields}<button cla
 function confirmDo(title,msg,label,fn){form(title,`<p>${esc(msg)}</p>`,label,()=>{pop.close();fn()})}
 function shell(n,body){
  stopReading();releaseMic();tab=n;releaseSheet();pop.close();document.body.classList.remove('editing');window.scrollTo(0,0)
- app.innerHTML=`<header><div class="wrap"><button data-do="home" class="brand"><img src="logo.svg" alt="">Hachi Note</button><nav>${['Sổ tay','Lộ trình','Luyện viết','Ôn tập'].map((t,j)=>btn(['home','road','practice','review'][j],['book','road','pen','game'][j],t,n===[0,3,1,2][j]?'selected':'')).join('')}</nav><div class="actions">${ib('settings','gear','Cài đặt')}<button data-do="profile" aria-label="Cá nhân"><img class="avatar" src="avatar.svg" alt=""></button></div></div></header><main class="wrap">${body}</main>`
+ app.innerHTML=`<header><div class="wrap"><button data-do="home" class="brand"><img src="logo.svg" alt="">Hachi Note</button><nav>${['Sổ tay','Học tập','Luyện viết','Ôn tập'].map((t,j)=>btn(['home','road','practice','review'][j],['book','road','pen','game'][j],t,n===[0,3,1,2][j]?'selected':'')).join('')}</nav><div class="actions">${ib('settings','gear','Cài đặt')}<button data-do="profile" aria-label="Cá nhân"><img class="avatar" src="avatar.svg" alt=""></button></div></div></header><main class="wrap">${body}</main>`
 }
 function deco(n){
  const items=[[[23,24,1],[72,17,0],[73,74,1],[26,76,0]],[[25,25,0],[70,20,1],[24,71,1],[71,82,0]],[[24,21,1],[68,23,0],[22,73,0],[72,77,1]],[[26,25,0],[69,28,1],[23,73,1],[71,77,0]]][n]

@@ -44,7 +44,7 @@ function recordReview(w,ok){
 function dueCards(){return Object.values(progressData.log).filter(r=>r.due<=dayIndex()).sort((a,b)=>a.due-b.due).map(r=>[...r.pair,roman(r.pair[0])])}
 function dailyLink(){
  const i=nextUp(),n=dueCards().length
- return `<section class="daily"><button data-do="lesson:${i}">${art(stages[Math.floor(i/6)][2])}<span><small>${completed()===scenes.length?'Học lại':('Bài '+pretty(i+1)+' · Giao tiếp')}</small><b>${scenes[i].title}</b></span></button>${n?btn('games:due','clock','Ôn '+n+' thẻ','soft'):btn('road','road','Lộ trình','soft')}</section>`
+ return `<section class="daily"><button data-do="lesson:${i}">${art(stages[Math.floor(i/6)][2])}<span><small>${completed()===scenes.length?'Học lại':('Bài '+pretty(i+1)+' · Giao tiếp')}</small><b>${scenes[i].title}</b></span></button>${n?btn('games:due','clock','Ôn '+n+' thẻ','soft'):btn('road','road','Học tập','soft')}</section>`
 }
 function road(){
  const count=completed(),id=nextUp(),due=dueCards().length
@@ -73,7 +73,7 @@ const backTo=(act,label)=>btn(act,'left',label,'linkbtn')
 function openLesson(n,view=0){
  lessonId=+n;lessonView=+view;const s=scenes[lessonId]
  progressData.current=lessonId;save()
- shell(3,`<div class="academy lesson"><div class="between">${backTo('road','Lộ trình')}<small>Bài ${pretty(s.id+1)} / 36</small>${ib('games:lesson:'+s.id,'game','Luyện bằng trò chơi')}</div>
+ shell(3,`<div class="academy lesson"><div class="between">${backTo('road','Học tập')}<small>Bài ${pretty(s.id+1)} / 36</small>${ib('games:lesson:'+s.id,'game','Luyện bằng trò chơi')}</div>
  <h1>${s.title}</h1><p class="lead">${s.challenge}</p>
  <div class="splitNav">${['Hội thoại','Từ vựng','Mẫu câu'].map((t,k)=>btn('lesson:'+lessonId+':'+k,'',t,lessonView===k?'on':'')).join('')}</div>
  <div class="readingTools">${btn('hide:vi',null,hiddenVi?'Hiện nghĩa':'Ẩn nghĩa','linkbtn')+btn('hide:ro',null,hiddenRo?'Hiện phiên âm':'Ẩn phiên âm','linkbtn')+speedSelect()}</div>
@@ -173,7 +173,7 @@ function showRole(){
 function exam(k){
  checkpoint=+k
  const [title,intro,tasks]=exams[k]
- shell(3,`<div class="academy training"><div class="between">${backTo('road','Lộ trình')}<small>Thử thách chặng ${+k+1}</small></div><h1>${title}</h1><p class="lead">${intro}</p>
+ shell(3,`<div class="academy training"><div class="between">${backTo('road','Học tập')}<small>Thử thách chặng ${+k+1}</small></div><h1>${title}</h1><p class="lead">${intro}</p>
  <div class="panel prompt"><h3>Nói đủ ba ý bằng tiếng Hàn</h3><ol>${tasks.split('|').map(s=>`<li>${s}</li>`).join('')}</ol>${recorderUi()}</div><section id="sampleTest">${btn('showSample','chat','Đối chiếu câu mẫu','prime wide')}</section></div>`)
 }
 Object.assign(actions,{
@@ -195,7 +195,7 @@ Object.assign(actions,{
 
 const syllables=['ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ','ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ','-ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ']
 function letters(){
- shell(3,`<div class="academy lesson">${backTo('road','Lộ trình')}<h1>Hangul · 한글</h1><p class="lead">19 phụ âm, 21 nguyên âm. Ghép một âm đầu, một nguyên âm và thêm âm cuối nếu cần.</p>
+ shell(3,`<div class="academy lesson">${backTo('road','Học tập')}<h1>Hangul · 한글</h1><p class="lead">19 phụ âm, 21 nguyên âm. Ghép một âm đầu, một nguyên âm và thêm âm cuối nếu cần.</p>
  <div class="panel builder"><h3>Ghép một âm tiết</h3><div class="buildRow">${syllables.map((str,k)=>`<label>${['Âm đầu','Nguyên âm','Âm cuối'][k]}<select class="syllable">${Array.from(str,(ch,i)=>`<option value="${i}" ${[18,0,4][k]===i?'selected':''}>${ch==='-'?'Không':ch}</option>`).join('')}</select></label>`).join('')}</div><div id="joined"></div></div>
  <details class="guideBox"><summary>Cách ghép và đọc âm cuối</summary><p>가 ghép ㄱ ở trái, ㅏ ở phải. 고 đặt ㅗ dưới ㄱ. 한 có thêm ㄴ ở đáy. Âm cuối ở đáy gọi là 받침 (batchim).</p><p>ㅇ đứng đầu không tạo âm riêng, cuối âm tiết đọc ng. Khi đứng trước một khoảng dừng, các âm cuối quy về bảy nhóm âm sau.</p>${[['국','k · canh'],['눈','n · mắt'],['옷','t · quần áo'],['물','l · nước'],['밤','m · đêm'],['밥','p · cơm'],['방','ng · phòng']].map(p=>phrase(...p)).join('')}<p>Khi theo sau là âm tiết mở đầu bằng ㅇ, nhiều âm cuối được nối sang. Ví dụ 밥을 đọc gần như 바블. Nghe cả cụm để làm quen với hiện tượng nối âm.</p>${phrase('밥을 먹어요.','Tôi ăn cơm.')}</details>
  ${speeds()}<p class="lead">Chạm vào chữ để nghe tên chữ và mở trang luyện viết. Phụ âm riêng được đọc theo tên, khi ghép chữ âm sẽ thay đổi.</p>
@@ -218,7 +218,7 @@ function numbers(){
  ['Thứ và ngày tháng','Nói năm trước, rồi tới tháng và ngày. Tháng sáu đọc 유월, tháng mười đọc 시월.',...'월 화 수 목 금 토 일'.split(' ').map((n,k)=>[n+'요일',k===6?'Chủ nhật':'Thứ '+(k+2)]),['오늘','Hôm nay'],['내일','Ngày mai'],['다음 주','Tuần sau'],['유월 십오일','Ngày 15 tháng 6'],['시월 삼일','Ngày 3 tháng 10']],
  ['Đếm đồ và tính tiền','Đặt số và đơn vị đếm sau danh từ. Dùng 공 khi đọc số 0 trong số điện thoại.', ['한 명','Một người'],['두 개','Hai cái'],['세 잔','Ba ly'],['네 장','Bốn tờ, tấm'],['다섯 병','Năm chai'],['스무 살','Hai mươi tuổi'],['이만 오천 원','25.000 won'],['공일공','Đầu số 010']]
  ]
- shell(3,`<div class="academy lesson">${backTo('road','Lộ trình')}<h1>Số, giờ và ngày tháng</h1><div class="panel builder"><label>Chọn giờ để nghe cách nói<input type="time" id="clock" value="19:30"></label><div id="showTime"></div></div>${speeds()}${items.map(([t,n,...p],k)=>`<details class="guideBox" ${k?'':'open'}><summary>${t}</summary><p>${n}</p>${p.map(a=>phrase(...a)).join('')}</details>`).join('')}</div>`)
+ shell(3,`<div class="academy lesson">${backTo('road','Học tập')}<h1>Số, giờ và ngày tháng</h1><div class="panel builder"><label for="clock">Chọn giờ để nghe cách nói</label><div class="timeField"><input type="time" id="clock" value="19:30"></div><div id="showTime"></div></div>${speeds()}${items.map(([t,n,...p],k)=>`<details class="guideBox" ${k?'':'open'}><summary>${t}</summary><p>${n}</p>${p.map(a=>phrase(...a)).join('')}</details>`).join('')}</div>`)
  const update=()=>{stopReading();let v=$('#clock').value;if(!v){$('#showTime').textContent='Chọn một giờ.';return}
  let [h,m]=v.split(':').map(Number)
  const ko=(h<12?'오전 ':'오후 ')+nativeNums[h%12||12]+' 시'+(m===30?' 반':m?' '+sino(m)+' 분':'')
@@ -255,7 +255,7 @@ const grammarNotes=[
 ]
 function grammar(){
  const choose=(name,list,id)=>`<label>${name}<select id="${id}">${list.map((t,n)=>`<option value="${n}">${t}</option>`).join('')}</select></label>`
- shell(3,`<div class="academy lesson">${backTo('road','Lộ trình')}<h1>Tự đặt câu</h1>
+ shell(3,`<div class="academy lesson">${backTo('road','Học tập')}<h1>Tự đặt câu</h1>
  <p class="lead">Chọn một việc bạn muốn nói. Thử nói thành tiếng trước, sau đó mở câu mẫu để đối chiếu.</p>
  <div class="panel builder"><div class="builderOptions">${choose('Hoạt động',sentenceSets.map(s=>s[0]),'verb')+choose('Đối tượng',[],'thing')+choose('Địa điểm',places.map(s=>s[1]),'place')+choose('Thời gian',['Thường ngày','Hôm qua','Ngày mai'],'when')}</div><div id="makeLine" aria-live="polite"></div></div>
  ${speeds()}<h2>10 điểm ngữ pháp</h2>${grammarNotes.map(([t,p,...pairs])=>`<details class="guideBox"><summary>${t}</summary><p>${p}</p>${pairs.map(pair=>phrase(...pair)).join('')}</details>`).join('')}</div>`)
